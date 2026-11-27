@@ -50,7 +50,7 @@ tr.best td{background:#c8f7c5!important}
 .none{padding:40px 28px;color:#666}
 .demo{padding:12px 28px;font-size:22px;color:#888}
 </style></head><body>
-<div class="top"><span>🐟 BẢNG GIÁ THỨC ĂN</span><small id="upd"></small><div class="tab qtb" id="qtbtn" style="display:none" onclick="openQt('')">🐖 Quy trình heo</div><div class="tab cmp" id="cmpbtn" onclick="toggleCmp()">⚖ So sánh giá</div></div>
+<div class="top"><span>🐟 BẢNG GIÁ THỨC ĂN</span><small id="upd"></small><div class="tab qtb" id="qtbtn" style="display:none" onclick="openQt('')">🐖 Nuôi 1 con heo</div><div class="tab cmp" id="cmpbtn" onclick="toggleCmp()">⚖ So sánh giá</div></div>
 <div class="bar"><div class="lb">Hãng</div><div id="t-hang" style="display:contents"></div></div>
 <div class="bar"><div class="lb">Loại</div><div id="t-loai" style="display:contents"></div></div>
 <div class="bar"><div class="lb">Độ đạm</div><div id="t-dam" style="display:contents"></div>
@@ -156,7 +156,7 @@ function openQt(pid){
         +'<div style="flex:1"><b>'+it.ma+'</b> <span class="qtsub">'+ic(it.loai)+it.ten+(it.dam>0?' · đạm '+it.dam+'%':'')+'</span><div class="qtsub">'+fmt(it.gia)+' × '+bao+' bao</div></div>'
         +'<div class="qtbao">'+bao+' bao</div><div style="font-size:36px;font-weight:900;color:#b00020;min-width:230px;text-align:right">'+fmt(tien)+'</div></div>';
     });
-    h+='<div class="qtcard"><div class="qthead"><span>🐖 '+q.ten+'</span><span>'+tb+' bao</span></div>'+rows+'<div class="qttot"><span>Tổng cộng</span><span style="color:#b00020">'+fmt(tt)+'</span></div></div>';
+    h+='<div class="qtcard"><div class="qthead"><span>🐖 '+q.ten+'</span><span>'+tb+' bao / con</span></div>'+rows+'<div class="qttot"><span>Tổng thức ăn nuôi 1 con xuất chuồng</span><span style="color:#b00020">'+fmt(tt)+'</span></div></div>';
   });
   document.getElementById('qtview').innerHTML=h;
   document.getElementById('qtview').style.display='block';document.getElementById('maintable').style.display='none';
