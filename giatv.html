@@ -14,9 +14,15 @@ body{margin:0;background:#fffdf3;color:#111;font-family:Segoe UI,Arial,sans-seri
 .lb{font-size:26px;font-weight:800;color:#555;min-width:110px}
 .tab{font-size:32px;padding:8px 22px;border-radius:16px;background:#fff;border:4px solid #1b6b3a;color:#1b6b3a;font-weight:800;cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px}
 .tab.on{background:#1b6b3a;color:#fff}
-.gbox{border:4px solid #1b6b3a;border-radius:16px;background:#fffbe6;padding:0 10px 8px;display:flex;flex-direction:column;gap:6px}
-.grp-l{font-size:22px;font-weight:900;color:#fff;background:#1b6b3a;margin:0 -10px;padding:2px 14px;border-radius:10px 10px 0 0;text-align:center;letter-spacing:1px}
-.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.panels{display:flex;gap:14px;padding:10px 28px;background:#f0e6b8;align-items:stretch}
+.panel{background:#fffbe6;border:4px solid #1b6b3a;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pl{flex:1 1 38%}.pr{flex:1 1 62%}
+.ptit{background:#1b6b3a;color:#fff;font-size:28px;font-weight:900;text-align:center;padding:4px 10px;letter-spacing:2px}
+.tiers{display:flex;flex-direction:column;flex:1}
+.tier{display:flex;align-items:center;gap:12px;padding:8px 12px;border-bottom:3px dashed #cdbf7a}
+.tier:last-child{border-bottom:0}
+.tier-l{flex:0 0 130px;font-size:22px;font-weight:900;color:#1b6b3a;background:#e4f0e6;border-radius:10px;padding:6px 8px;text-align:center;letter-spacing:1px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
 .qtb{background:#ffd1e3;border-color:#be185d;color:#9d174d;font-size:34px}
 .qtcard{margin:18px 28px;border:5px solid #be185d;border-radius:18px;background:#fff;overflow:hidden}
 .qthead{background:#be185d;color:#fff;padding:12px 22px;font-size:38px;font-weight:900;display:flex;justify-content:space-between;gap:12px}
@@ -61,8 +67,10 @@ tr.best td{background:#c8f7c5!important}
 .demo{padding:12px 28px;font-size:22px;color:#888}
 </style></head><body>
 <div class="top"><span>🐟 BẢNG GIÁ THỨC ĂN</span><small id="upd"></small><div class="tab qtb" id="qtbtn" style="display:none" onclick="openQt('')">🐖 Nuôi 1 con heo</div><div class="tab cmp" id="cmpbtn" onclick="toggleCmp()">⚖ So sánh giá</div></div>
-<div class="bar"><div class="lb">Hãng</div><div id="t-hang" style="display:contents"></div></div>
-<div class="bar"><div class="lb">Loại</div><div id="t-loai" style="display:contents"></div></div>
+<div class="panels">
+  <div class="panel pl"><div class="ptit">🏭 CÔNG TY</div><div class="tiers" id="t-hang"></div></div>
+  <div class="panel pr"><div class="ptit">🐾 LOẠI</div><div class="tiers" id="t-loai"></div></div>
+</div>
 <div class="bar"><div class="lb">Độ đạm</div><div id="t-dam" style="display:contents"></div>
 <input id="q" placeholder="🔍 Gõ tên hoặc số để tìm" oninput="rows()"></div>
 <div id="qtview" style="display:none"></div>
@@ -70,7 +78,7 @@ tr.best td{background:#c8f7c5!important}
 <div class="demo" id="note"></div>
 <div id="zoom" onclick="this.style.display='none'"></div>
 <script>
-var VER='20261127-4'; // đổi số này mỗi lần sửa trang để TV tự tải bản mới
+var VER='20261127-5'; // đổi số này mỗi lần sửa trang để TV tự tải bản mới
 // Tự cập nhật: GitHub Pages cho trình duyệt giữ bản cũ ~10 phút -> kiểm tra bản mới rồi tự tải lại
 try{fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);
@@ -109,18 +117,26 @@ var NHOM=[['GIA SÚC',['Heo','Bò','Dê','Thỏ']],['GIA CẦM',['Gà','Vịt','
 function tabLoai(id,list){
   var has=list.slice(1),used={},h='';
   function btn(g){return '<div class="tab'+(st.loai===g?' on':'')+'" data-k="loai" data-v="'+encodeURIComponent(g)+'">'+ic(g)+g+'</div>'}
-  h+=btn('Tất cả');
+  h+='<div class="tier"><div class="tier-l">TẤT CẢ</div><div class="btns">'+btn('Tất cả')+'</div></div>';
   NHOM.forEach(function(n){
     var m=n[1].filter(function(x){return has.indexOf(x)>=0});
     m.forEach(function(x){used[x]=1});
-    if(m.length)h+='<div class="gbox"><div class="grp-l">'+n[0]+'</div><div class="btns">'+m.map(btn).join('')+'</div></div>';
+    if(m.length)h+='<div class="tier"><div class="tier-l">'+n[0]+'</div><div class="btns">'+m.map(btn).join('')+'</div></div>';
   });
   var rest=has.filter(function(x){return !used[x]});
-  if(rest.length)h+='<div class="gbox"><div class="grp-l">KHÁC</div><div class="btns">'+rest.map(btn).join('')+'</div></div>';
+  if(rest.length)h+='<div class="tier"><div class="tier-l">KHÁC</div><div class="btns">'+rest.map(btn).join('')+'</div></div>';
+  document.getElementById(id).innerHTML=h;
+}
+function tabHang(id,list){
+  function btn(g){return '<div class="tab'+(st.hang===g?' on':'')+'" data-k="hang" data-v="'+encodeURIComponent(g)+'">'+(g=='Tất cả'?g:logo(g))+'</div>'}
+  var h='<div class="tier"><div class="tier-l">TẤT CẢ</div><div class="btns">'+btn('Tất cả')+'</div></div>';
+  var b=list.slice(1);
+  if(b.length)h+='<div class="tier"><div class="tier-l">CÔNG TY</div><div class="btns">'+b.map(btn).join('')+'</div></div>';
   document.getElementById(id).innerHTML=h;
 }
 function tabs(id,list,key){
   if(key=='loai')return tabLoai(id,list);
+  if(key=='hang')return tabHang(id,list);
   document.getElementById(id).innerHTML=list.map(function(g,i){
     var v=key=='dam'?i:g, label=key=='dam'?g[0]:g;
     var inner=(key=='hang'&&g!='Tất cả')?logo(g):(key=='loai'?ic(g)+label:label);
