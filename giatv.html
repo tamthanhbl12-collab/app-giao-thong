@@ -64,7 +64,12 @@ var DEMO=[
 var DATA=DEMO,live=false;
 var DAMS=[['Tất cả',0,100],['Dưới 25%',0.01,24.99],['25–30%',25,30],['Trên 30%',30.01,100]];
 var st={hang:'Tất cả',loai:'Tất cả',dam:0,cmp:false};
-function uniq(k){return ['Tất cả'].concat(DATA.map(function(r){return r[k]||''}).filter(function(v,i,a){return v&&a.indexOf(v)==i}).sort())}
+var LOAI_ORDER=['Heo','Gà','Vịt','Bò','Dê','Thỏ','Bồ câu','Cá','Ếch','Lươn','Tôm','Khác'];
+function uniq(k){
+  var l=DATA.map(function(r){return r[k]||''}).filter(function(v,i,a){return v&&a.indexOf(v)==i});
+  if(k=='loai')l.sort(function(a,b){var x=LOAI_ORDER.indexOf(a),y=LOAI_ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
+  else l.sort();
+  return ['Tất cả'].concat(l)}
 function fmt(n){return n.toLocaleString('vi-VN')+' đ'}
 function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
 function tabs(id,list,key){
