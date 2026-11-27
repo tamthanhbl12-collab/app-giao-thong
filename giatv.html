@@ -17,6 +17,16 @@ body{margin:0;background:#fffdf3;color:#111;font-family:Segoe UI,Arial,sans-seri
 .gbox{border:4px solid #1b6b3a;border-radius:16px;background:#fffbe6;padding:0 10px 8px;display:flex;flex-direction:column;gap:6px}
 .grp-l{font-size:22px;font-weight:900;color:#fff;background:#1b6b3a;margin:0 -10px;padding:2px 14px;border-radius:10px 10px 0 0;text-align:center;letter-spacing:1px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.qtb{background:#ffd1e3;border-color:#be185d;color:#9d174d;font-size:34px}
+.qtcard{margin:18px 28px;border:5px solid #be185d;border-radius:18px;background:#fff;overflow:hidden}
+.qthead{background:#be185d;color:#fff;padding:12px 22px;font-size:38px;font-weight:900;display:flex;justify-content:space-between;gap:12px}
+.qtstep{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:3px solid #eee;font-size:32px}
+.qtstep.hl{background:#fff3b0}
+.qtgd{background:#fce7f3;color:#9d174d;font-weight:900;border-radius:12px;padding:6px 14px;min-width:170px;text-align:center}
+.qtbao{font-weight:900;font-size:40px;color:#be185d;white-space:nowrap}
+.qtsub{font-size:26px;color:#555}
+.qttot{display:flex;justify-content:space-between;padding:14px 22px;background:#fdf2f8;font-size:40px;font-weight:900}
+.back{display:inline-block;margin:16px 28px 0;font-size:32px}
 .cmp{background:#ffd54a;border-color:#a67c00;color:#111;font-size:34px}
 .cmp.on{background:#b00020;border-color:#b00020;color:#fff}
 #q{font-size:32px;padding:10px 18px;border-radius:16px;border:4px solid #888;flex:1;min-width:300px}
@@ -40,12 +50,13 @@ tr.best td{background:#c8f7c5!important}
 .none{padding:40px 28px;color:#666}
 .demo{padding:12px 28px;font-size:22px;color:#888}
 </style></head><body>
-<div class="top"><span>🐟 BẢNG GIÁ THỨC ĂN</span><small id="upd"></small><div class="tab cmp" id="cmpbtn" onclick="toggleCmp()">⚖ So sánh giá</div></div>
+<div class="top"><span>🐟 BẢNG GIÁ THỨC ĂN</span><small id="upd"></small><div class="tab qtb" id="qtbtn" style="display:none" onclick="openQt('')">🐖 Quy trình heo</div><div class="tab cmp" id="cmpbtn" onclick="toggleCmp()">⚖ So sánh giá</div></div>
 <div class="bar"><div class="lb">Hãng</div><div id="t-hang" style="display:contents"></div></div>
 <div class="bar"><div class="lb">Loại</div><div id="t-loai" style="display:contents"></div></div>
 <div class="bar"><div class="lb">Độ đạm</div><div id="t-dam" style="display:contents"></div>
 <input id="q" placeholder="🔍 Gõ tên hoặc số để tìm" oninput="rows()"></div>
-<table><thead><tr><th>Hãng / Loại thức ăn</th><th class="gia">Giá 1 bao</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="qtview" style="display:none"></div>
+<table id="maintable"><thead><tr><th>Hãng / Loại thức ăn</th><th class="gia">Giá 1 bao</th></tr></thead><tbody id="rows"></tbody></table>
 <div class="demo" id="note"></div>
 <script>
 // Biểu tượng hãng: [chữ hiển thị, màu] – màu theo bảng hãng đang dùng trong nongsan
@@ -129,9 +140,33 @@ function rows(){
   }
   document.getElementById('rows').innerHTML=h;
 }
+var QT=[];
+function qtOf(id){return id?QT.filter(function(q){return (q.steps||[]).some(function(s){return s.pid===id})})[0]:null}
+function openQt(pid){
+  var h='<div class="tab back" onclick="closeQt()">⬅ Quay lại bảng giá</div>';
+  var list=QT.slice();
+  if(pid){var q0=qtOf(pid);if(q0)list=[q0].concat(QT.filter(function(q){return q!==q0}))}
+  if(!list.length)h+='<div class="none">Chưa có quy trình nào</div>';
+  list.forEach(function(q){
+    var tb=0,tt=0,rows='';
+    (q.steps||[]).forEach(function(s){
+      var it=DATA.filter(function(r){return r.id===s.pid})[0];if(!it)return;
+      var bao=s.bao||0,tien=it.gia*bao;tb+=bao;tt+=tien;
+      rows+='<div class="qtstep'+(s.pid===pid?' hl':'')+'"><div class="qtgd">'+(s.gd||'')+'</div>'+logo(it.hang)
+        +'<div style="flex:1"><b>'+it.ma+'</b> <span class="qtsub">'+ic(it.loai)+it.ten+(it.dam>0?' · đạm '+it.dam+'%':'')+'</span><div class="qtsub">'+fmt(it.gia)+' × '+bao+' bao</div></div>'
+        +'<div class="qtbao">'+bao+' bao</div><div style="font-size:36px;font-weight:900;color:#b00020;min-width:230px;text-align:right">'+fmt(tien)+'</div></div>';
+    });
+    h+='<div class="qtcard"><div class="qthead"><span>🐖 '+q.ten+'</span><span>'+tb+' bao</span></div>'+rows+'<div class="qttot"><span>Tổng cộng</span><span style="color:#b00020">'+fmt(tt)+'</span></div></div>';
+  });
+  document.getElementById('qtview').innerHTML=h;
+  document.getElementById('qtview').style.display='block';document.getElementById('maintable').style.display='none';
+  window.scrollTo(0,0);
+}
+function closeQt(){document.getElementById('qtview').style.display='none';document.getElementById('maintable').style.display='';}
 function line(r,best){
-  return '<tr'+(best?' class="best"':'')+'><td><div style="display:flex;align-items:center;gap:18px">'+logo(r.hang)
-   +'<div><div class="ma">'+r.ma+(r.dam>0?'<span class="dam">Đạm '+r.dam+'%</span>':'')+'</div><div class="ten">'+ic(r.loai)+r.ten+'</div></div></div></td>'
+  var inqt=r.id&&qtOf(r.id);
+  return '<tr'+(best?' class="best"':'')+(inqt?' onclick="openQt(\''+r.id+'\')" style="cursor:pointer"':'')+'><td><div style="display:flex;align-items:center;gap:18px">'+logo(r.hang)
+   +'<div><div class="ma">'+r.ma+(r.dam>0?'<span class="dam">Đạm '+r.dam+'%</span>':'')+(inqt?'<span class="dam" style="background:#be185d">🐖 Xem lộ trình</span>':'')+'</div><div class="ten">'+ic(r.loai)+r.ten+'</div></div></div></td>'
    +'<td class="gia">'+fmt(r.gia)+(best?'<span class="best-label">✔ RẺ NHẤT</span>':'')+'</td></tr>';
 }
 draw();
@@ -140,7 +175,8 @@ try{
   var app=firebase.initializeApp({apiKey:'AIzaSyCMyKERVbVXRegZ54FFuaLryGasTuJArkK',authDomain:'ban-hang-thong-bao.firebaseapp.com',databaseURL:'https://ban-hang-thong-bao-default-rtdb.firebaseio.com',projectId:'ban-hang-thong-bao'});
   app.database().ref('giatv').on('value',function(s){
     var v=s.val();if(!v||!v.items||!v.items.length)return;
-    DATA=v.items;live=true;
+    DATA=v.items;live=true;QT=v.qt||[];
+    document.getElementById('qtbtn').style.display=QT.length?'':'none';
     document.getElementById('upd').textContent='Cập nhật '+new Date(v.t).toLocaleString('vi-VN');
     if(st.hang!='Tất cả'&&!DATA.some(function(r){return r.hang==st.hang}))st.hang='Tất cả';
     draw();
