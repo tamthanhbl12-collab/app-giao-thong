@@ -24,7 +24,7 @@ td{padding:16px 28px;border-bottom:3px solid #ccc;vertical-align:middle}
 tr:nth-child(even) td{background:#f3f7ee}
 td.logo{width:230px;padding-right:0}
 .ma{font-weight:800;font-size:38px}
-.ten{font-size:28px;color:#444}
+.ten{font-size:30px;color:#333}
 .dam{display:inline-block;font-size:24px;font-weight:800;border-radius:10px;padding:2px 12px;margin-left:10px;background:#a67c00;color:#fff;vertical-align:middle}
 /* biểu tượng hãng: chữ cách điệu theo màu của hãng */
 .lg{flex-shrink:0;display:inline-block;font-weight:900;letter-spacing:1px;border-radius:12px;padding:6px 16px;color:#fff;font-size:30px;text-align:center;min-width:130px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}
@@ -64,6 +64,8 @@ var DEMO=[
 var DATA=DEMO,live=false;
 var DAMS=[['Tất cả',0,100],['Dưới 25%',0.01,24.99],['25–30%',25,30],['Trên 30%',30.01,100]];
 var st={hang:'Tất cả',loai:'Tất cả',dam:0,cmp:false};
+var ICON={'Heo':'🐷','Gà':'🐔','Vịt':'🦆','Bò':'🐄','Dê':'🐐','Thỏ':'🐰','Bồ câu':'🕊️','Cá':'🐟','Ếch':'🐸','Lươn':'🐍','Tôm':'🦐','Khác':'📦'};
+function ic(l){return ICON[l]?ICON[l]+' ':''}
 var LOAI_ORDER=['Heo','Gà','Vịt','Bò','Dê','Thỏ','Bồ câu','Cá','Ếch','Lươn','Tôm','Khác'];
 function uniq(k){
   var l=DATA.map(function(r){return r[k]||''}).filter(function(v,i,a){return v&&a.indexOf(v)==i});
@@ -75,7 +77,7 @@ function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ
 function tabs(id,list,key){
   document.getElementById(id).innerHTML=list.map(function(g,i){
     var v=key=='dam'?i:g, label=key=='dam'?g[0]:g;
-    var inner=(key=='hang'&&g!='Tất cả')?logo(g):label;
+    var inner=(key=='hang'&&g!='Tất cả')?logo(g):(key=='loai'?ic(g)+label:label);
     return '<div class="tab'+(st[key]===v?' on':'')+'" data-k="'+key+'" data-v="'+(key=='dam'?i:encodeURIComponent(g))+'">'+inner+'</div>'}).join('');
 }
 document.addEventListener('click',function(e){
@@ -111,7 +113,7 @@ function rows(){
 }
 function line(r,best){
   return '<tr'+(best?' class="best"':'')+'><td><div style="display:flex;align-items:center;gap:18px">'+logo(r.hang)
-   +'<div><div class="ma">'+r.ma+(r.dam>0?'<span class="dam">Đạm '+r.dam+'%</span>':'')+'</div><div class="ten">'+r.ten+'</div></div></div></td>'
+   +'<div><div class="ma">'+r.ma+(r.dam>0?'<span class="dam">Đạm '+r.dam+'%</span>':'')+'</div><div class="ten">'+ic(r.loai)+r.ten+'</div></div></div></td>'
    +'<td class="gia">'+fmt(r.gia)+(best?'<span class="best-label">✔ RẺ NHẤT</span>':'')+'</td></tr>';
 }
 draw();
