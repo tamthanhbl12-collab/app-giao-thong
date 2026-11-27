@@ -121,12 +121,21 @@ function draw(){
   document.getElementById('note').textContent=live?'':'Đang hiện số liệu mẫu – chưa nhận được giá thật từ nongsan';
   rows();
 }
+// Tìm kiếm thông minh: hiểu "17 đạm", "đạm 17", "17%", và tìm cả theo loại (heo, cá...) + hãng + mã + tên
+function matchQ(r,q){
+  if(!q)return true;
+  var dam=null;
+  q=q.replace(/(\d+(?:[.,]\d+)?)\s*(?:%|dam)|dam\s*(\d+(?:[.,]\d+)?)/g,function(m,a,b){dam=parseFloat((a||b).replace(',','.'));return ' '});
+  if(dam!==null&&Math.abs((r.dam||0)-dam)>0.001)return false;
+  var hay=norm(r.ma+' '+r.ten+' '+r.hang+' '+(r.loai||'')+' '+(r.dam>0?r.dam:''));
+  return q.split(/\s+/).filter(Boolean).every(function(t){return hay.indexOf(t)>=0});
+}
 function rows(){
   var q=norm(document.getElementById('q').value),d=DAMS[st.dam];
   var list=DATA.filter(function(r){
     var okDam=st.dam==0||(r.dam>=d[1]&&r.dam<=d[2]);
     return (st.hang=='Tất cả'||r.hang==st.hang)&&(st.loai=='Tất cả'||r.loai==st.loai)&&okDam
-      &&(!q||norm(r.ma+' '+r.ten+' '+r.hang).indexOf(q)>=0)});
+      &&matchQ(r,q)});
   var h='';
   if(!list.length){h='<tr><td class="none" colspan="2">Không tìm thấy</td></tr>'}
   else if(!st.cmp){h=list.slice().sort(function(a,b){return (a.hang||'').localeCompare(b.hang||'')||a.ma.localeCompare(b.ma)}).map(function(r){return line(r,false)}).join('')}
