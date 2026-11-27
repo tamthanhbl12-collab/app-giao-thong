@@ -66,7 +66,7 @@ tr.best td{background:#c8f7c5!important}
 .none{padding:40px 28px;color:#666}
 .demo{padding:12px 28px;font-size:22px;color:#888}
 </style></head><body>
-<div class="top"><span>🐟 BẢNG GIÁ THỨC ĂN</span><small id="upd"></small><div class="tab qtb" id="qtbtn" style="display:none" onclick="openQt('')">🐖 Nuôi 1 con heo</div><div class="tab cmp" id="cmpbtn" onclick="toggleCmp()">⚖ So sánh giá</div></div>
+<div class="top"><span>🐟 BẢNG GIÁ THỨC ĂN</span><small id="upd"></small><div class="tab qtb" id="qtbtn" onclick="openQt('')">🐖 Nuôi 1 con heo</div><div class="tab cmp" id="cmpbtn" onclick="toggleCmp()">⚖ So sánh giá</div></div>
 <div class="panels">
   <div class="panel pl"><div class="ptit">🏭 CÔNG TY</div><div class="tiers" id="t-hang"></div></div>
   <div class="panel pr"><div class="ptit">🐾 LOẠI</div><div class="tiers" id="t-loai"></div></div>
@@ -78,7 +78,7 @@ tr.best td{background:#c8f7c5!important}
 <div class="demo" id="note"></div>
 <div id="zoom" onclick="this.style.display='none'"></div>
 <script>
-var VER='20261127-5'; // đổi số này mỗi lần sửa trang để TV tự tải bản mới
+var VER='20261127-6'; // đổi số này mỗi lần sửa trang để TV tự tải bản mới
 // Tự cập nhật: GitHub Pages cho trình duyệt giữ bản cũ ~10 phút -> kiểm tra bản mới rồi tự tải lại
 try{fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);
@@ -189,7 +189,7 @@ function openQt(pid){
   var h='<div class="tab back" onclick="closeQt()">⬅ Quay lại bảng giá</div>';
   var list=QT.slice();
   if(pid){var q0=qtOf(pid);if(q0)list=[q0].concat(QT.filter(function(q){return q!==q0}))}
-  if(!list.length)h+='<div class="none">Chưa có quy trình nào</div>';
+  if(!list.length)h+='<div class="none">🐖 Chưa có quy trình nuôi heo nào.<br><br>Cách thêm: mở app nongsan → trang <b>Sản phẩm</b> → bấm nút hồng <b>🐖 Quy trình nuôi heo</b> → <b>+ Thêm quy trình</b> → chọn mã thức ăn và số bao cho từng giai đoạn (heo con → xuất chuồng) → <b>Lưu</b>. Vài giây sau sẽ hiện ở đây.</div>';
   list.forEach(function(q){
     var tb=0,tt=0,rows='';
     (q.steps||[]).forEach(function(s){
@@ -253,7 +253,7 @@ try{
   DBREF.ref('giatv/t').on('value',function(s){tv=s.val()||0;if(tv)document.getElementById('upd').textContent='Cập nhật '+new Date(tv).toLocaleString('vi-VN')});
   DBREF.ref('giatv/qt').on('value',function(s){
     QT=s.val()||[];if(!Array.isArray(QT))QT=Object.keys(QT).map(function(k){return QT[k]});
-    document.getElementById('qtbtn').style.display=QT.length?'':'none';rows();
+    rows();
   });
   DBREF.ref('giatv/items').on('value',function(s){
     var v=s.val();if(!v)return;if(!Array.isArray(v))v=Object.keys(v).map(function(k){return v[k]});
