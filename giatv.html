@@ -27,6 +27,16 @@ body{margin:0;background:#fffdf3;color:#111;font-family:Segoe UI,Arial,sans-seri
 .qtsub{font-size:26px;color:#555}
 .qttot{display:flex;justify-content:space-between;padding:14px 22px;background:#fdf2f8;font-size:40px;font-weight:900}
 .back{display:inline-block;margin:16px 28px 0;font-size:32px}
+.thumbs{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.th{width:84px;height:84px;object-fit:contain;background:#fff;border:3px solid #1b6b3a;border-radius:10px;cursor:zoom-in;display:flex;align-items:center;justify-content:center;font-size:34px}
+.th.ph{cursor:default;color:#999;border-color:#ccc}
+.thn{font-size:20px;font-weight:800;color:#fff;background:#1b6b3a;border-radius:12px;padding:2px 8px;align-self:flex-start}
+#zoom{display:none;position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.88);flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:zoom-out;color:#fff}
+#zoom img{max-width:92vw;max-height:72vh;background:#fff;border-radius:12px}
+.zt{font-size:34px;font-weight:800;text-align:center;padding:0 20px}
+.zc{font-size:22px;color:#bbb}
+.zbtn{display:inline-block;font-size:30px;font-weight:800;padding:8px 24px;margin:0 8px;border-radius:14px;background:#fff;color:#1b6b3a;cursor:pointer}
+.zbtn.on{background:#ffd54a;color:#111}
 .cmp{background:#ffd54a;border-color:#a67c00;color:#111;font-size:34px}
 .cmp.on{background:#b00020;border-color:#b00020;color:#fff}
 #q{font-size:32px;padding:10px 18px;border-radius:16px;border:4px solid #888;flex:1;min-width:300px}
@@ -58,6 +68,7 @@ tr.best td{background:#c8f7c5!important}
 <div id="qtview" style="display:none"></div>
 <table id="maintable"><thead><tr><th>Hãng / Loại thức ăn</th><th class="gia">Giá 1 bao</th></tr></thead><tbody id="rows"></tbody></table>
 <div class="demo" id="note"></div>
+<div id="zoom" onclick="this.style.display='none'"></div>
 <script>
 // Biểu tượng hãng: [chữ hiển thị, màu] – màu theo bảng hãng đang dùng trong nongsan
 var BRAND={
@@ -148,6 +159,7 @@ function rows(){
     });
   }
   document.getElementById('rows').innerHTML=h;
+  lazyImgs();
 }
 var QT=[];
 function qtOf(id){return id?QT.filter(function(q){return (q.steps||[]).some(function(s){return s.pid===id})})[0]:null}
@@ -172,9 +184,40 @@ function openQt(pid){
   window.scrollTo(0,0);
 }
 function closeQt(){document.getElementById('qtview').style.display='none';document.getElementById('maintable').style.display='';}
+// ===== Ảnh sản phẩm: nhánh giatv/img/<id> = {a: mặt trước, b: mặt sau}; chỉ tải khi dòng hiện ra =====
+var IMG={},IMGLOAD={},DBREF=null;
+function ikey(id){return String(id).replace(/[.#$\/\[\]]/g,'_')}
+function thumbs(r){
+  if(!r.id||!(r.n>0))return '';
+  var c=IMG[ikey(r.id)],h='<div class="thumbs" data-id="'+r.id+'">';
+  [['a','Mặt trước'],['b','Mặt sau']].forEach(function(k,i){
+    if(i>=r.n)return;  // 1 ảnh -> 1 khung, 2 ảnh -> 2 khung
+    var src=c&&(c[k[0]]||(r.n==1?(c.a||c.b):null));
+    h+=src?'<img class="th" src="'+src+'" title="'+k[1]+'" onclick="event.stopPropagation();zoomImg(\''+r.id+'\',\''+k[0]+'\')">':'<div class="th ph" title="'+k[1]+'">📷</div>';
+  });
+  return h+'<span class="thn">'+r.n+' ảnh</span></div>';
+}
+function lazyImgs(){
+  if(!DBREF)return;
+  document.querySelectorAll('.thumbs').forEach(function(el){
+    var k=ikey(el.dataset.id);if(IMG[k]||IMGLOAD[k])return;
+    IMGLOAD[k]=1;
+    DBREF.ref('giatv/img/'+k).once('value').then(function(s){IMG[k]=s.val()||{};rows()}).catch(function(){IMGLOAD[k]=0});
+  });
+}
+var zoomCur=null;
+function zoomImg(id,side){
+  var c=IMG[ikey(id)];if(!c)return;
+  var it=DATA.filter(function(r){return r.id==id})[0]||{};
+  var list=[];if(c.a)list.push(['a','Mặt trước',c.a]);if(c.b)list.push(['b','Mặt sau',c.b]);
+  var cur=list.filter(function(x){return x[0]==side})[0]||list[0];if(!cur)return;
+  var nav=list.length>1?list.map(function(x){return '<span class="zbtn'+(x[0]==cur[0]?' on':'')+'" onclick="event.stopPropagation();zoomImg(\''+id+'\',\''+x[0]+'\')">'+x[1]+'</span>'}).join(''):'';
+  document.getElementById('zoom').innerHTML='<div class="zt">'+(it.ma||'')+' · '+(it.ten||'')+' — '+cur[1]+'</div><img src="'+cur[2]+'">'+'<div>'+nav+'</div><div class="zc">Bấm ra ngoài để đóng</div>';
+  document.getElementById('zoom').style.display='flex';
+}
 function line(r,best){
   var inqt=r.id&&qtOf(r.id);
-  return '<tr'+(best?' class="best"':'')+(inqt?' onclick="openQt(\''+r.id+'\')" style="cursor:pointer"':'')+'><td><div style="display:flex;align-items:center;gap:18px">'+logo(r.hang)
+  return '<tr'+(best?' class="best"':'')+(inqt?' onclick="openQt(\''+r.id+'\')" style="cursor:pointer"':'')+'><td><div style="display:flex;align-items:center;gap:18px">'+logo(r.hang)+thumbs(r)
    +'<div><div class="ma">'+r.ma+(r.dam>0?'<span class="dam">Đạm '+r.dam+'%</span>':'')+(inqt?'<span class="dam" style="background:#be185d">🐖 Xem lộ trình</span>':'')+'</div><div class="ten">'+ic(r.loai)+r.ten+'</div></div></div></td>'
    +'<td class="gia">'+fmt(r.gia)+(best?'<span class="best-label">✔ RẺ NHẤT</span>':'')+'</td></tr>';
 }
@@ -182,11 +225,18 @@ draw();
 // ===== nối Firebase: nongsan tự đẩy giá lên đường dẫn "giatv" =====
 try{
   var app=firebase.initializeApp({apiKey:'AIzaSyCMyKERVbVXRegZ54FFuaLryGasTuJArkK',authDomain:'ban-hang-thong-bao.firebaseapp.com',databaseURL:'https://ban-hang-thong-bao-default-rtdb.firebaseio.com',projectId:'ban-hang-thong-bao'});
-  app.database().ref('giatv').on('value',function(s){
-    var v=s.val();if(!v||!v.items||!v.items.length)return;
-    DATA=v.items;live=true;QT=v.qt||[];
-    document.getElementById('qtbtn').style.display=QT.length?'':'none';
-    document.getElementById('upd').textContent='Cập nhật '+new Date(v.t).toLocaleString('vi-VN');
+  DBREF=app.database();
+  // đọc từng nhánh nhỏ (items, qt, t), KHÔNG đọc cả nhánh giatv để khỏi tải ảnh
+  var tv=0;
+  DBREF.ref('giatv/t').on('value',function(s){tv=s.val()||0;if(tv)document.getElementById('upd').textContent='Cập nhật '+new Date(tv).toLocaleString('vi-VN')});
+  DBREF.ref('giatv/qt').on('value',function(s){
+    QT=s.val()||[];if(!Array.isArray(QT))QT=Object.keys(QT).map(function(k){return QT[k]});
+    document.getElementById('qtbtn').style.display=QT.length?'':'none';rows();
+  });
+  DBREF.ref('giatv/items').on('value',function(s){
+    var v=s.val();if(!v)return;if(!Array.isArray(v))v=Object.keys(v).map(function(k){return v[k]});
+    if(!v.length)return;
+    DATA=v;live=true;
     if(st.hang!='Tất cả'&&!DATA.some(function(r){return r.hang==st.hang}))st.hang='Tất cả';
     draw();
   });
