@@ -78,7 +78,7 @@ tr.best td{background:#c8f7c5!important}
 <div class="demo" id="note"></div>
 <div id="zoom" onclick="this.style.display='none'"></div>
 <script>
-var VER='20261127-6'; // đổi số này mỗi lần sửa trang để TV tự tải bản mới
+var VER='20261127-7'; // đổi số này mỗi lần sửa trang để TV tự tải bản mới
 // Tự cập nhật: GitHub Pages cho trình duyệt giữ bản cũ ~10 phút -> kiểm tra bản mới rồi tự tải lại
 try{fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
   var m=t.match(/var VER='([^']+)'/);
@@ -248,6 +248,18 @@ draw();
 try{
   var app=firebase.initializeApp({apiKey:'AIzaSyCMyKERVbVXRegZ54FFuaLryGasTuJArkK',authDomain:'ban-hang-thong-bao.firebaseapp.com',databaseURL:'https://ban-hang-thong-bao-default-rtdb.firebaseio.com',projectId:'ban-hang-thong-bao'});
   DBREF=app.database();
+  // Điểm danh để nongsan đếm số máy đang xem: giatv/online/<mã trang>, tự xóa khi tắt trang
+  try{
+    var dev=localStorage.getItem('tvdev');if(!dev){dev='d'+Math.random().toString(36).slice(2,9);localStorage.setItem('tvdev',dev)}
+    var ua=navigator.userAgent,os=/Android/.test(ua)?'Android':/iPhone|iPad/.test(ua)?'iPhone/iPad':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':/Linux|X11/.test(ua)?'Linux':'?';
+    var br=/Edg\//.test(ua)?'Edge':/Chrome\//.test(ua)?'Chrome':/Firefox\//.test(ua)?'Firefox':/Safari\//.test(ua)?'Safari':'Trình duyệt';
+    var tvk=dev+'_'+Math.random().toString(36).slice(2,6),me=DBREF.ref('giatv/online/'+tvk),t0=Date.now();
+    var label=br+' · '+os+' · màn '+screen.width+'×'+screen.height+' · mã '+dev;
+    DBREF.ref('.info/connected').on('value',function(s){
+      if(s.val()){me.onDisconnect().remove();me.set({dev:dev,ua:label,t:t0,seen:Date.now()}).catch(function(){})}
+    });
+    setInterval(function(){me.update({seen:Date.now()}).catch(function(){})},60000);
+  }catch(e){}
   // đọc từng nhánh nhỏ (items, qt, t), KHÔNG đọc cả nhánh giatv để khỏi tải ảnh
   var tv=0;
   DBREF.ref('giatv/t').on('value',function(s){tv=s.val()||0;if(tv)document.getElementById('upd').textContent='Cập nhật '+new Date(tv).toLocaleString('vi-VN')});
