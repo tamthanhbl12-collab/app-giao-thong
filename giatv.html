@@ -89,9 +89,9 @@ var DEMO=[
 var DATA=DEMO,live=false;
 var DAMS=[['Tất cả',0,100],['Dưới 25%',0.01,24.99],['25–30%',25,30],['Trên 30%',30.01,100]];
 var st={hang:'Tất cả',loai:'Tất cả',dam:0,cmp:false};
-var ICON={'Heo':'🐷','Gà':'🐔','Vịt':'🦆','Bò':'🐄','Dê':'🐐','Thỏ':'🐰','Bồ câu':'🕊️','Cá':'🐟','Ếch':'🐸','Lươn':'🐍','Tôm':'🦐','Khác':'📦'};
+var ICON={'Heo':'🐷','Gà':'🐔','Vịt':'🦆','Bò':'🐄','Dê':'🐐','Thỏ':'🐰','Bồ câu':'🕊️','Chim cút':'🐦','Cá':'🐟','Ếch':'🐸','Lươn':'🐍','Tôm':'🦐','Khác':'📦'};
 function ic(l){return ICON[l]?ICON[l]+' ':''}
-var LOAI_ORDER=['Heo','Gà','Vịt','Bò','Dê','Thỏ','Bồ câu','Cá','Ếch','Lươn','Tôm','Khác'];
+var LOAI_ORDER=['Heo','Gà','Vịt','Bò','Dê','Thỏ','Bồ câu','Chim cút','Cá','Ếch','Lươn','Tôm','Khác'];
 function uniq(k){
   var l=DATA.map(function(r){return r[k]||''}).filter(function(v,i,a){return v&&a.indexOf(v)==i});
   if(k=='loai')l.sort(function(a,b){var x=LOAI_ORDER.indexOf(a),y=LOAI_ORDER.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
@@ -99,7 +99,7 @@ function uniq(k){
   return ['Tất cả'].concat(l)}
 function fmt(n){return n.toLocaleString('vi-VN')+' đ'}
 function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
-var NHOM=[['GIA SÚC',['Heo','Bò','Dê','Thỏ']],['GIA CẦM',['Gà','Vịt','Bồ câu']],['THỦY SẢN',['Cá','Ếch','Lươn','Tôm']]];
+var NHOM=[['GIA SÚC',['Heo','Bò','Dê','Thỏ']],['GIA CẦM',['Gà','Vịt','Bồ câu','Chim cút']],['THỦY SẢN',['Cá','Ếch','Lươn','Tôm']]];
 function tabLoai(id,list){
   var has=list.slice(1),used={},h='';
   function btn(g){return '<div class="tab'+(st.loai===g?' on':'')+'" data-k="loai" data-v="'+encodeURIComponent(g)+'">'+ic(g)+g+'</div>'}
