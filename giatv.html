@@ -70,6 +70,12 @@ tr.best td{background:#c8f7c5!important}
 <div class="demo" id="note"></div>
 <div id="zoom" onclick="this.style.display='none'"></div>
 <script>
+var VER='20261127-4'; // đổi số này mỗi lần sửa trang để TV tự tải bản mới
+// Tự cập nhật: GitHub Pages cho trình duyệt giữ bản cũ ~10 phút -> kiểm tra bản mới rồi tự tải lại
+try{fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
+  var m=t.match(/var VER='([^']+)'/);
+  if(m&&m[1]!==VER&&location.search.indexOf('v='+m[1])<0)location.replace(location.pathname+'?v='+m[1]);
+}).catch(function(){})}catch(e){}
 // Biểu tượng hãng: [chữ hiển thị, màu] – màu theo bảng hãng đang dùng trong nongsan
 var BRAND={
  'CP':['C.P.','#c62828'],'NEWHOPE':['NEW HOPE','#1b4332'],'ANT':['ANT','#b45309'],
@@ -129,7 +135,7 @@ function draw(){
   tabs('t-hang',uniq('hang'),'hang');tabs('t-loai',uniq('loai'),'loai');tabs('t-dam',DAMS,'dam');
   var b=document.getElementById('cmpbtn');b.className='tab cmp'+(st.cmp?' on':'');
   b.textContent=st.cmp?'✖ Tắt so sánh':'⚖ So sánh giá';
-  document.getElementById('note').textContent=live?'':'Đang hiện số liệu mẫu – chưa nhận được giá thật từ nongsan';
+  document.getElementById('note').textContent=(live?'':'Đang hiện số liệu mẫu – chưa nhận được giá thật từ nongsan  ·  ')+'Bản '+VER;
   rows();
 }
 // Tìm kiếm thông minh: hiểu "17 đạm", "đạm 17", "17%", và tìm cả theo loại (heo, cá...) + hãng + mã + tên
