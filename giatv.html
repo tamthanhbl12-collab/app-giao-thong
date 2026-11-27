@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bảng giá chăn nuôi</title>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffdf3;color:#111;font-family:Segoe UI,Arial,sans-serif;font-size:34px}
+.top{background:#1b6b3a;color:#fff;padding:14px 28px;font-size:42px;font-weight:800;display:flex;align-items:center;gap:20px}
+.top span{flex:1}
+.top small{font-size:22px;font-weight:600;color:#cfe9d7}
+.bar{padding:10px 28px;background:#f0e6b8;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.lb{font-size:26px;font-weight:800;color:#555;min-width:110px}
+.tab{font-size:32px;padding:8px 22px;border-radius:16px;background:#fff;border:4px solid #1b6b3a;color:#1b6b3a;font-weight:800;cursor:pointer;user-select:none;display:flex;align-items:center;gap:10px}
+.tab.on{background:#1b6b3a;color:#fff}
+.cmp{background:#ffd54a;border-color:#a67c00;color:#111;font-size:34px}
+.cmp.on{background:#b00020;border-color:#b00020;color:#fff}
+#q{font-size:32px;padding:10px 18px;border-radius:16px;border:4px solid #888;flex:1;min-width:300px}
+table{width:100%;border-collapse:collapse}
+th{background:#ddd;text-align:left;padding:12px 28px;font-size:28px}
+th.gia{text-align:right}
+td{padding:16px 28px;border-bottom:3px solid #ccc;vertical-align:middle}
+tr:nth-child(even) td{background:#f3f7ee}
+td.logo{width:230px;padding-right:0}
+.ma{font-weight:800;font-size:38px}
+.ten{font-size:28px;color:#444}
+.dam{display:inline-block;font-size:24px;font-weight:800;border-radius:10px;padding:2px 12px;margin-left:10px;background:#a67c00;color:#fff;vertical-align:middle}
+/* biểu tượng hãng: chữ cách điệu theo màu của hãng */
+.lg{flex-shrink:0;display:inline-block;font-weight:900;letter-spacing:1px;border-radius:12px;padding:6px 16px;color:#fff;font-size:30px;text-align:center;min-width:130px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tab .lg{font-size:24px;min-width:0;padding:3px 12px;box-shadow:none}
+.tab.on .lg{outline:3px solid #fff}
+td.gia{text-align:right;font-weight:900;font-size:46px;color:#b00020;white-space:nowrap}
+tr.best td{background:#c8f7c5!important}
+.best-label{display:block;font-size:26px;color:#0a7a2a;font-weight:900}
+.grp td{background:#1b6b3a!important;color:#fff;font-size:34px;font-weight:900;padding:12px 28px}
+.none{padding:40px 28px;color:#666}
+.demo{padding:12px 28px;font-size:22px;color:#888}
+</style></head><body>
+<div class="top"><span>🐟 BẢNG GIÁ THỨC ĂN</span><small id="upd"></small><div class="tab cmp" id="cmpbtn" onclick="toggleCmp()">⚖ So sánh giá</div></div>
+<div class="bar"><div class="lb">Hãng</div><div id="t-hang" style="display:contents"></div></div>
+<div class="bar"><div class="lb">Loại</div><div id="t-loai" style="display:contents"></div></div>
+<div class="bar"><div class="lb">Độ đạm</div><div id="t-dam" style="display:contents"></div>
+<input id="q" placeholder="🔍 Gõ tên hoặc số để tìm" oninput="rows()"></div>
+<table><thead><tr><th>Hãng / Loại thức ăn</th><th class="gia">Giá 1 bao</th></tr></thead><tbody id="rows"></tbody></table>
+<div class="demo" id="note"></div>
+<script>
+// Biểu tượng hãng: [chữ hiển thị, màu] – màu theo bảng hãng đang dùng trong nongsan
+var BRAND={
+ 'CP':['C.P.','#c62828'],'NEWHOPE':['NEW HOPE','#1b4332'],'ANT':['ANT','#b45309'],
+ 'USFEED':['US FEED','#1a3a6b'],'DACHAN':['DACHAN','#0e7490'],'NHG':['NHG','#6c3483'],
+ 'EH':['EH','#0369a1'],'FECO':['FECO','#7c3aed'],'HẢI ĐẠI':['HẢI ĐẠI','#334155'],'HAI DAI':['HẢI ĐẠI','#334155']};
+function logo(h){
+  if(!h)return '<span class="lg" style="background:#777">—</span>';
+  var b=BRAND[h.toUpperCase().replace(/\s+/g,'')]||BRAND[h.toUpperCase()]||[h.toUpperCase(),'#555'];
+  return '<span class="lg" style="background:'+b[1]+'">'+b[0]+'</span>';
+}
+// dữ liệu mẫu, dùng khi chưa có dữ liệu thật từ Firebase
+var DEMO=[
+{ma:'BIG FEED 8931',ten:'Cá giống (Tra, Basa)',gia:467500,loai:'Thủy sản',hang:'CP',dam:40},
+{ma:'WIN 6913',ten:'Cá có vảy',gia:267500,loai:'Thủy sản',hang:'CP',dam:20},
+{ma:'NH 3028',ten:'Cá có vảy',gia:255000,loai:'Thủy sản',hang:'NewHope',dam:28},
+{ma:'ANT 4028',ten:'Cá có vảy',gia:262000,loai:'Thủy sản',hang:'ANT',dam:28}];
+var DATA=DEMO,live=false;
+var DAMS=[['Tất cả',0,100],['Dưới 25%',0.01,24.99],['25–30%',25,30],['Trên 30%',30.01,100]];
+var st={hang:'Tất cả',loai:'Tất cả',dam:0,cmp:false};
+function uniq(k){return ['Tất cả'].concat(DATA.map(function(r){return r[k]||''}).filter(function(v,i,a){return v&&a.indexOf(v)==i}).sort())}
+function fmt(n){return n.toLocaleString('vi-VN')+' đ'}
+function norm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d')}
+function tabs(id,list,key){
+  document.getElementById(id).innerHTML=list.map(function(g,i){
+    var v=key=='dam'?i:g, label=key=='dam'?g[0]:g;
+    var inner=(key=='hang'&&g!='Tất cả')?logo(g):label;
+    return '<div class="tab'+(st[key]===v?' on':'')+'" data-k="'+key+'" data-v="'+(key=='dam'?i:encodeURIComponent(g))+'">'+inner+'</div>'}).join('');
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('.tab[data-k]');if(!t)return;
+  var k=t.dataset.k,v=decodeURIComponent(t.dataset.v);st[k]=k=='dam'?+v:v;draw();
+});
+function toggleCmp(){st.cmp=!st.cmp;draw()}
+function draw(){
+  tabs('t-hang',uniq('hang'),'hang');tabs('t-loai',uniq('loai'),'loai');tabs('t-dam',DAMS,'dam');
+  var b=document.getElementById('cmpbtn');b.className='tab cmp'+(st.cmp?' on':'');
+  b.textContent=st.cmp?'✖ Tắt so sánh':'⚖ So sánh giá';
+  document.getElementById('note').textContent=live?'':'Đang hiện số liệu mẫu – chưa nhận được giá thật từ nongsan';
+  rows();
+}
+function rows(){
+  var q=norm(document.getElementById('q').value),d=DAMS[st.dam];
+  var list=DATA.filter(function(r){
+    var okDam=st.dam==0||(r.dam>=d[1]&&r.dam<=d[2]);
+    return (st.hang=='Tất cả'||r.hang==st.hang)&&(st.loai=='Tất cả'||r.loai==st.loai)&&okDam
+      &&(!q||norm(r.ma+' '+r.ten+' '+r.hang).indexOf(q)>=0)});
+  var h='';
+  if(!list.length){h='<tr><td class="none" colspan="2">Không tìm thấy</td></tr>'}
+  else if(!st.cmp){h=list.slice().sort(function(a,b){return (a.hang||'').localeCompare(b.hang||'')||a.ma.localeCompare(b.ma)}).map(function(r){return line(r,false)}).join('')}
+  else{
+    var by={};list.forEach(function(r){(by[r.dam]=by[r.dam]||[]).push(r)});
+    Object.keys(by).sort(function(a,b){return b-a}).forEach(function(k){
+      var g=by[k].sort(function(a,b){return a.gia-b.gia});
+      h+='<tr class="grp"><td colspan="2">'+(k>0?'Đạm '+k+'%':'Chưa ghi độ đạm')+'  ('+g.length+' loại)</td></tr>';
+      g.forEach(function(r,i){h+=line(r,g.length>1&&i==0&&k>0)});
+    });
+  }
+  document.getElementById('rows').innerHTML=h;
+}
+function line(r,best){
+  return '<tr'+(best?' class="best"':'')+'><td><div style="display:flex;align-items:center;gap:18px">'+logo(r.hang)
+   +'<div><div class="ma">'+r.ma+(r.dam>0?'<span class="dam">Đạm '+r.dam+'%</span>':'')+'</div><div class="ten">'+r.ten+'</div></div></div></td>'
+   +'<td class="gia">'+fmt(r.gia)+(best?'<span class="best-label">✔ RẺ NHẤT</span>':'')+'</td></tr>';
+}
+draw();
+// ===== nối Firebase: nongsan tự đẩy giá lên đường dẫn "giatv" =====
+try{
+  var app=firebase.initializeApp({apiKey:'AIzaSyCMyKERVbVXRegZ54FFuaLryGasTuJArkK',authDomain:'ban-hang-thong-bao.firebaseapp.com',databaseURL:'https://ban-hang-thong-bao-default-rtdb.firebaseio.com',projectId:'ban-hang-thong-bao'});
+  app.database().ref('giatv').on('value',function(s){
+    var v=s.val();if(!v||!v.items||!v.items.length)return;
+    DATA=v.items;live=true;
+    document.getElementById('upd').textContent='Cập nhật '+new Date(v.t).toLocaleString('vi-VN');
+    if(st.hang!='Tất cả'&&!DATA.some(function(r){return r.hang==st.hang}))st.hang='Tất cả';
+    draw();
+  });
+}catch(e){}
+</script></body></html>
